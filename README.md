@@ -30,3 +30,7 @@ See [Web, API and Flutter client configuration](docs/configuration-and-redirects
 ## Consumer authorization policies
 
 `Security\\ConfiguredConsumerPolicy` evaluates strict issuer/audience/allowlisted client/azp/scope policy **only after** a host validator has verified the token and resolved its client ID. See [consumer policies and integration boundaries](docs/consumer-policies.md). This does not yet replace a host application's existing token handler.
+
+## Symfony 8.2 integration
+
+Prefer native `access_token` and `OidcTokenHandler`. This bundle's shared policies supplement, never replace, verified signature/issuer/audience/time and token-purpose checks. Teatime, Nailpolishment Mobile and Nailpolishment Home Assistant explicitly use offline JWT-only validation with a 300-second maximum access-token lifetime. See [token validation strategy](docs/token-validation-strategy.md) and [native migration checklist](docs/native-symfony-8.2.md). Native scope authorization and RFC 9728 metadata do not replace local household policy or the public app bootstrap contract.
