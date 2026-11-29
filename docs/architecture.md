@@ -12,7 +12,7 @@
 - Authentication policy must require a proven access-token purpose. Where issuer token formats overlap, require an independently proven token-purpose contract or reject the token. These project hosts explicitly use JWT-only validation.
 - No token issuance, OAuth authorization server, refresh-token endpoint, JWKS cryptography, or user entities in this bundle.
 - Multiple issuers and API consumers must have unambiguous allowlists; never trust unverified `kid`, `iss`, `azp`, `jku` or `x5u` to select arbitrary remote keys.
-- No JWT-only fallback if mandatory introspection fails.
+- Local JWT validation only; no online validation strategy or longer-lifetime exception.
 
 ## Current and planned work
 
