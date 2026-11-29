@@ -15,12 +15,12 @@ final class TokenValidationStrategyTest extends TestCase
         return ['azp' => 'mobile', 'uid' => 'access-marker', 'sub' => 'user', 'scope' => 'openid read', 'iat' => 1000, 'exp' => 1300];
     }
 
-    public function testExplicitModes(): void
+    public function testOnlyLocalJwtModeIsSupported(): void
     {
-        self::assertFalse(TokenValidationStrategy::from('jwt')->requiresIntrospection());
-        self::assertTrue(TokenValidationStrategy::from('jwt_introspection')->requiresIntrospection());
-        $this->expectException(\ValueError::class);
-        TokenValidationStrategy::from('auto');
+        self::assertSame([TokenValidationStrategy::JWT], TokenValidationStrategy::cases());
+        self::assertSame(TokenValidationStrategy::JWT, TokenValidationStrategy::from('jwt'));
+        self::assertNull(TokenValidationStrategy::tryFrom('jwt_introspection'));
+        self::assertNull(TokenValidationStrategy::tryFrom('auto'));
     }
 
     public function testValidShortLivedAccessToken(): void
@@ -45,9 +45,9 @@ final class TokenValidationStrategyTest extends TestCase
         }
     }
 
-    public function testOnlineModeDoesNotImposeOfflineLifetimeLimit(): void
+    public function testLongLivedAccessTokenIsAlwaysRejected(): void
     {
-        TokenValidationStrategy::JWT_INTROSPECTION->assertAuthentikAccessToken(array_replace($this->claims(), ['exp' => 4600]), 'mobile', 1100);
-        self::assertTrue(true);
+        $this->expectException(BadCredentialsException::class);
+        TokenValidationStrategy::JWT->assertAuthentikAccessToken(array_replace($this->claims(), ['exp' => 4600]), 'mobile', 1100);
     }
 }
